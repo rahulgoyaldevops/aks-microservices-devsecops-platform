@@ -116,7 +116,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Secret Scan - TruffleHog
-        uses: trufflesecurity/trufflehog@main
+        uses: trufflesecurity/trufflehog@v3.101.0
         with:
           path: ./
           extra_args: --only-verified
@@ -132,7 +132,7 @@ jobs:
 
       - name: SCA - Snyk Vulnerability Scan
         if: steps.gates.outputs.has_snyk == 'true'
-        uses: snyk/actions/setup@master
+        uses: snyk/actions/setup@v1.0.0
         continue-on-error: true
         env:
           SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
@@ -157,7 +157,7 @@ jobs:
           source-path: ${{ inputs.service_path }}
 
       - name: Trivy Filesystem Vulnerability & Secret Scan
-        uses: aquasecurity/trivy-action@master
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           scan-type: "fs"
           scan-ref: "${{ inputs.service_path }}"
@@ -222,7 +222,7 @@ jobs:
 
       - name: Trivy Container Image CVE Scan
         if: hashFiles(format('{0}/Dockerfile', inputs.service_path)) != ''
-        uses: aquasecurity/trivy-action@master
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: "${{ steps.meta.outputs.image_ref }}"
           format: "table"
