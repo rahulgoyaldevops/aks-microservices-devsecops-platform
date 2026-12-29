@@ -94,24 +94,28 @@ jobs:
           api-key: ${{ secrets.INFRACOST_API_KEY }}
 
       - name: Generate Infracost Cost Breakdown
+        id: infracost
         env:
           INFRACOST_API_KEY: ${{ secrets.INFRACOST_API_KEY }}
         run: |
           if [ -n "$INFRACOST_API_KEY" ]; then
-          infracost breakdown \
-            --path=${{ env.TF_WORKING_DIR }} \
-            --terraform-var-file="environments/${{ env.TF_ENV }}.tfvars" \
-            --format=json \
-            --out-file=/tmp/infracost.json || \
-          infracost breakdown \
-            --path=${{ env.TF_WORKING_DIR }} \
-            --format=json \
-            --out-file=/tmp/infracost.json
+            infracost breakdown \
+              --path=${{ env.TF_WORKING_DIR }} \
+              --terraform-var-file="environments/${{ env.TF_ENV }}.tfvars" \
+              --format=json \
+              --out-file=/tmp/infracost.json || \
+            infracost breakdown \
+              --path=${{ env.TF_WORKING_DIR }} \
+              --format=json \
+              --out-file=/tmp/infracost.json
+            echo "has_report=true" >> "$GITHUB_OUTPUT"
           else
             echo "Infracost skipped (set INFRACOST_API_KEY secret to enable)"
-          fi  
+            echo "has_report=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Post Infracost PR Comment
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'pull_request' && steps.infracost.outputs.has_report == 'true'
         uses: infracost/actions/comment@v1
         with:
           path: /tmp/infracost.json
